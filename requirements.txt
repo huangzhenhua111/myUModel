@@ -1,0 +1,5 @@
+# Python >=3.10; the workspace runtime is pinned to Python 3.12.
+duckdb==1.4.5
+mcp==2.0.0
+openai==2.48.0
+socksio==1.0.0

@@ -1,0 +1,508 @@
+{
+  "version": "1",
+  "scope": "AIOpsArena complex cases only",
+  "raw_data_immutable": true,
+  "sources": {
+    "dataset": "https://github.com/AIOpsArena/dataset",
+    "metric_export": "https://github.com/AIOpsArena/aiopsarena/blob/main/platform-backend-master/monitor_app/metric_api.py",
+    "trace_export": "https://github.com/AIOpsArena/aiopsarena/blob/main/platform-backend-master/monitor_app/trace_api.py",
+    "deployment": "https://github.com/AIOpsArena/aiopsarena/tree/main/faultinjectionplatform/helm-chart"
+  },
+  "cases": [
+    {
+      "case_id": "complex-case1",
+      "root": "data/aiopsarena/complex/case1/Case-1"
+    },
+    {
+      "case_id": "complex-case2",
+      "root": "data/aiopsarena/complex/case2/Case-2"
+    }
+  ],
+  "canonical": {
+    "timestamp_unit": "seconds",
+    "service_aliases": {},
+    "service_instances": {
+      "cartservice": [
+        "cartservice-0",
+        "cartservice-1",
+        "cartservice-2"
+      ],
+      "checkoutservice": [
+        "checkoutservice-0",
+        "checkoutservice-1",
+        "checkoutservice-2"
+      ],
+      "currencyservice": [
+        "currencyservice-0",
+        "currencyservice-1",
+        "currencyservice-2"
+      ],
+      "emailservice": [
+        "emailservice-0",
+        "emailservice-1",
+        "emailservice-2"
+      ],
+      "frontend": [
+        "frontend-0",
+        "frontend-1",
+        "frontend-2"
+      ],
+      "paymentservice": [
+        "paymentservice-0",
+        "paymentservice-1",
+        "paymentservice-2"
+      ],
+      "productcatalogservice": [
+        "productcatalogservice-0",
+        "productcatalogservice-1",
+        "productcatalogservice-2"
+      ],
+      "recommendationservice": [
+        "recommendationservice-0",
+        "recommendationservice-1",
+        "recommendationservice-2"
+      ],
+      "shippingservice": [
+        "shippingservice-0",
+        "shippingservice-1",
+        "shippingservice-2"
+      ],
+      "redis-cart": [
+        "redis-cart-0"
+      ]
+    },
+    "identity_decoders": {
+      "container_metric_cmdb_id": {
+        "format": "<collector>.<service_instance>",
+        "entity_scope": "ServiceInstance",
+        "rule": "remove the prefix before the first dot"
+      },
+      "log_cmdb_id": {
+        "format": "<service_instance>",
+        "entity_scope": "ServiceInstance",
+        "rule": "use as-is"
+      },
+      "trace_cmdb_id": {
+        "format": "<service>",
+        "entity_scope": "Service",
+        "rule": "use as-is; never infer a ServiceInstance"
+      },
+      "istio_metric_cmdb_id": {
+        "format": "<reporter_instance>.<source|destination>.<source_service>.<destination_service>",
+        "entity_scope": "Service calls relation",
+        "rule": "decode all four components and apply service aliases"
+      },
+      "service_instance_to_service": {
+        "format": "<service_base>-<replica_number>",
+        "rule": "remove the final numeric replica suffix, then apply service aliases"
+      }
+    },
+    "entity_inventory_provenance": {
+      "application_services": "container metric cmdb_id values",
+      "redis": "official AIOpsArena StatefulSet deployment; redis is excluded by the dataset telemetry exporter",
+      "groundtruth_used": false
+    }
+  },
+  "datasets": {
+    "Metric": {
+      "paths": [
+        "metric/container/kpi_*.csv",
+        "metric/istio/kpi_*.csv"
+      ],
+      "raw_fields": [
+        {
+          "name": "timestamp",
+          "type": "integer",
+          "unit": "unix seconds",
+          "meaning": "sample time"
+        },
+        {
+          "name": "cmdb_id",
+          "type": "string",
+          "meaning": "encoded entity or relation identity; decode according to metric family"
+        },
+        {
+          "name": "kpi_name",
+          "type": "string",
+          "meaning": "metric name; Istio metrics may append protocol and status dimensions"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "meaning": "raw Prometheus sample value"
+        }
+      ],
+      "families": {
+        "container": {
+          "entity_scope": "ServiceInstance",
+          "cmdb_decoder": "container_metric_cmdb_id"
+        },
+        "istio": {
+          "entity_scope": "Service calls relation",
+          "cmdb_decoder": "istio_metric_cmdb_id",
+          "kpi_suffix": "for request metrics: protocol.http_status.grpc_status; for TCP metrics: response flag when present"
+        }
+      },
+      "metrics": [
+        {
+          "name": "container_cpu_cfs_periods_total",
+          "meaning": "elapsed CPU CFS enforcement periods",
+          "unit": "periods",
+          "metric_type": "counter",
+          "entity_scope": "ServiceInstance",
+          "usage": "use window increase or rate; denominator for CPU throttling-period ratio"
+        },
+        {
+          "name": "container_cpu_cfs_throttled_periods_total",
+          "meaning": "CPU CFS periods in which the container was throttled",
+          "unit": "periods",
+          "metric_type": "counter",
+          "entity_scope": "ServiceInstance",
+          "usage": "use window increase or rate; divide by CFS period increase for throttling ratio"
+        },
+        {
+          "name": "container_cpu_cfs_throttled_seconds_total",
+          "meaning": "cumulative time the container was CPU-throttled",
+          "unit": "seconds",
+          "metric_type": "counter",
+          "entity_scope": "ServiceInstance",
+          "usage": "use window increase or rate"
+        },
+        {
+          "name": "container_cpu_load_average_10s",
+          "meaning": "10-second smoothed average number of runnable threads multiplied by 1000",
+          "unit": "milli-runnable-threads",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "divide by 1000 for runnable-thread load; it is not CPU percentage"
+        },
+        {
+          "name": "container_cpu_system_seconds_total",
+          "meaning": "cumulative CPU time spent in system mode",
+          "unit": "seconds",
+          "metric_type": "counter",
+          "entity_scope": "ServiceInstance",
+          "usage": "use window increase or rate"
+        },
+        {
+          "name": "container_cpu_usage_seconds_total",
+          "meaning": "cumulative CPU time consumed by the container",
+          "unit": "seconds",
+          "metric_type": "counter",
+          "entity_scope": "ServiceInstance",
+          "usage": "use window increase or rate; do not compare cumulative values directly"
+        },
+        {
+          "name": "container_cpu_user_seconds_total",
+          "meaning": "cumulative CPU time spent in user mode",
+          "unit": "seconds",
+          "metric_type": "counter",
+          "entity_scope": "ServiceInstance",
+          "usage": "use window increase or rate"
+        },
+        {
+          "name": "container_memory_cache",
+          "meaning": "container memory used for cache",
+          "unit": "bytes",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "use current value or window average/maximum"
+        },
+        {
+          "name": "container_memory_mapped_file",
+          "meaning": "container memory mapped-file usage",
+          "unit": "bytes",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "use current value or window average/maximum"
+        },
+        {
+          "name": "container_memory_rss",
+          "meaning": "container resident-set memory excluding swap",
+          "unit": "bytes",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "use current value or window average/maximum"
+        },
+        {
+          "name": "container_memory_usage_bytes",
+          "meaning": "current container memory usage including cache",
+          "unit": "bytes",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "use current value or window average/maximum; interpret with memory limit"
+        },
+        {
+          "name": "container_memory_working_set_bytes",
+          "meaning": "current container working-set memory",
+          "unit": "bytes",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "preferred active-memory approximation; use current value or window average/maximum"
+        },
+        {
+          "name": "container_spec_cpu_period",
+          "meaning": "configured CPU CFS scheduling period",
+          "unit": "microseconds",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "configuration context; combine with CPU quota to derive the configured CPU limit"
+        },
+        {
+          "name": "container_spec_cpu_quota",
+          "meaning": "configured CPU CFS quota per scheduling period",
+          "unit": "microseconds",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "configuration context; quota divided by period gives the CPU-core limit when quota is positive"
+        },
+        {
+          "name": "container_spec_cpu_shares",
+          "meaning": "configured relative CPU scheduling shares",
+          "unit": "shares",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "configuration context; compare only as a relative scheduling weight"
+        },
+        {
+          "name": "container_spec_memory_limit_bytes",
+          "meaning": "configured container memory limit",
+          "unit": "bytes",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "configuration context; compare with working-set or usage bytes"
+        },
+        {
+          "name": "container_threads",
+          "meaning": "current number of threads in the container",
+          "unit": "threads",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "use current value or window maximum"
+        },
+        {
+          "name": "container_threads_max",
+          "meaning": "configured maximum number of threads for the container",
+          "unit": "threads",
+          "metric_type": "gauge",
+          "entity_scope": "ServiceInstance",
+          "usage": "configuration context; compare with current thread count"
+        },
+        {
+          "name": "istio_request_bytes_sum",
+          "meaning": "cumulative sum of request sizes",
+          "unit": "bytes",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "divide window increase by request-count increase for average request size"
+        },
+        {
+          "name": "istio_request_duration_milliseconds_sum",
+          "meaning": "cumulative sum of request durations",
+          "unit": "milliseconds",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "divide window increase by request-count increase for average request duration"
+        },
+        {
+          "name": "istio_request_messages_total",
+          "meaning": "cumulative number of request messages",
+          "unit": "messages",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "use window increase or rate and group by decoded call relation and status dimensions"
+        },
+        {
+          "name": "istio_requests_total",
+          "meaning": "cumulative number of requests",
+          "unit": "requests",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "use window increase or rate; status suffixes support error-ratio calculation"
+        },
+        {
+          "name": "istio_response_bytes_sum",
+          "meaning": "cumulative sum of response sizes",
+          "unit": "bytes",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "divide window increase by request-count increase for average response size"
+        },
+        {
+          "name": "istio_response_messages_total",
+          "meaning": "cumulative number of response messages",
+          "unit": "messages",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "use window increase or rate and group by decoded call relation and status dimensions"
+        },
+        {
+          "name": "istio_tcp_connections_closed_total",
+          "meaning": "cumulative number of closed TCP connections",
+          "unit": "connections",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "use window increase or rate"
+        },
+        {
+          "name": "istio_tcp_connections_opened_total",
+          "meaning": "cumulative number of opened TCP connections",
+          "unit": "connections",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "use window increase or rate"
+        },
+        {
+          "name": "istio_tcp_received_bytes_total",
+          "meaning": "cumulative TCP bytes received",
+          "unit": "bytes",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "use window increase or rate"
+        },
+        {
+          "name": "istio_tcp_sent_bytes_total",
+          "meaning": "cumulative TCP bytes sent",
+          "unit": "bytes",
+          "metric_type": "counter",
+          "entity_scope": "Service calls relation",
+          "usage": "use window increase or rate"
+        }
+      ]
+    },
+    "Log": {
+      "path": "log/log.csv",
+      "entity_scope": "ServiceInstance",
+      "cmdb_decoder": "log_cmdb_id",
+      "ignored_fields": [
+        ""
+      ],
+      "fields": [
+        {
+          "name": "log_id",
+          "type": "string",
+          "meaning": "unique exported log record identifier"
+        },
+        {
+          "name": "timestamp",
+          "type": "number",
+          "unit": "unix seconds with millisecond fraction",
+          "meaning": "log event time"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "unit": "UTC ISO-8601",
+          "meaning": "human-readable form of the same log event time"
+        },
+        {
+          "name": "cmdb_id",
+          "type": "string",
+          "meaning": "ServiceInstance identifier"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "meaning": "raw log message"
+        }
+      ],
+      "usage": "filter by ServiceInstance and time range before aggregation or summarization"
+    },
+    "Trace": {
+      "path": "trace/trace.csv",
+      "entity_scope": "Service",
+      "cmdb_decoder": "trace_cmdb_id",
+      "ignored_fields": [
+        ""
+      ],
+      "fields": [
+        {
+          "name": "timestamp",
+          "type": "integer",
+          "unit": "unix microseconds",
+          "meaning": "span start time",
+          "normalization": "divide by 1000000 to canonical unix seconds"
+        },
+        {
+          "name": "cmdb_id",
+          "type": "string",
+          "meaning": "Service identifier, not ServiceInstance"
+        },
+        {
+          "name": "span_id",
+          "type": "string",
+          "meaning": "identifier of the current span"
+        },
+        {
+          "name": "trace_id",
+          "type": "string",
+          "meaning": "identifier of an end-to-end request trace"
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "unit": "microseconds",
+          "meaning": "span duration"
+        },
+        {
+          "name": "type",
+          "type": "string",
+          "meaning": "request for an inbound/server span; external for an outbound/client span"
+        },
+        {
+          "name": "status_code",
+          "type": "string",
+          "meaning": "exported trace status code"
+        },
+        {
+          "name": "operation_name",
+          "type": "string",
+          "meaning": "traced operation or RPC name"
+        },
+        {
+          "name": "parent_span",
+          "type": "string",
+          "meaning": "parent span_id; empty means root"
+        }
+      ],
+      "usage": "match child.parent_span to parent.span_id only within the same trace_id; accept only unique matches; do not infer ServiceInstance"
+    }
+  },
+  "relations": {
+    "contains": {
+      "type": "Service -> ServiceInstance",
+      "source": "canonical.service_instances"
+    },
+    "calls": {
+      "type": "Service -> Service",
+      "primary_source": "decoded Istio metric cmdb_id",
+      "edge_rule": "source_service -> destination_service; apply aliases; deduplicate; omit source equals destination from topology traversal",
+      "evidence_metrics": [
+        "istio_requests_total",
+        "istio_tcp_connections_opened_total"
+      ],
+      "trace_role": "matched Span parent-child edges are per-request evidence only and do not define the complete calls topology"
+    }
+  },
+  "incident_contract": {
+    "source": "groundtruth/groundtruth.json",
+    "expected_count": 20,
+    "group_by": [
+      "case_id",
+      "timestamp",
+      "duration"
+    ],
+    "runtime_manifest": "data/aiopsarena/incidents/complex.json",
+    "runtime_fields": [
+      "incident_id",
+      "case_id",
+      "start_time",
+      "end_time"
+    ],
+    "evaluator_only_fields": [
+      "service",
+      "cmdb_id",
+      "failure_type"
+    ]
+  }
+}

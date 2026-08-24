@@ -1,0 +1,30 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local data, credentials, and generated artifacts
+tmp/
+artifacts/
+experiments/
+data/aiopsarena/archives/
+data/aiopsarena/complex/
+
+# Evaluation and development-only material
+tests/
+docs/
+src/evaluation/
+src/raw_baseline/
+src/umodel/mcp_server_structured.py
+src/umodel/search_types.py
+src/umodel/structured_search.py
+src/umodel/run_diagnostics.py
+config/stage7-*.json
+scripts/*
+!scripts/run_rca.py
+
+# Local research material
+*.pdf
+*.pptx
+UModel实现思考记录.md
+学姐PPT/

@@ -1,0 +1,125 @@
+{
+  "version": "1",
+  "incidents": [
+    {
+      "incident_id": "complex-case1-001",
+      "case_id": "complex-case1",
+      "start_time": 1719206280,
+      "end_time": 1719207060
+    },
+    {
+      "incident_id": "complex-case1-002",
+      "case_id": "complex-case1",
+      "start_time": 1719212100,
+      "end_time": 1719212640
+    },
+    {
+      "incident_id": "complex-case1-003",
+      "case_id": "complex-case1",
+      "start_time": 1719219600,
+      "end_time": 1719220140
+    },
+    {
+      "incident_id": "complex-case1-004",
+      "case_id": "complex-case1",
+      "start_time": 1719224520,
+      "end_time": 1719225120
+    },
+    {
+      "incident_id": "complex-case1-005",
+      "case_id": "complex-case1",
+      "start_time": 1719233340,
+      "end_time": 1719234180
+    },
+    {
+      "incident_id": "complex-case1-006",
+      "case_id": "complex-case1",
+      "start_time": 1719256800,
+      "end_time": 1719257340
+    },
+    {
+      "incident_id": "complex-case1-007",
+      "case_id": "complex-case1",
+      "start_time": 1719271380,
+      "end_time": 1719271980
+    },
+    {
+      "incident_id": "complex-case1-008",
+      "case_id": "complex-case1",
+      "start_time": 1719284400,
+      "end_time": 1719285000
+    },
+    {
+      "incident_id": "complex-case1-009",
+      "case_id": "complex-case1",
+      "start_time": 1719289800,
+      "end_time": 1719290400
+    },
+    {
+      "incident_id": "complex-case1-010",
+      "case_id": "complex-case1",
+      "start_time": 1719301860,
+      "end_time": 1719302760
+    },
+    {
+      "incident_id": "complex-case1-011",
+      "case_id": "complex-case1",
+      "start_time": 1719313200,
+      "end_time": 1719313740
+    },
+    {
+      "incident_id": "complex-case1-012",
+      "case_id": "complex-case1",
+      "start_time": 1719319860,
+      "end_time": 1719320580
+    },
+    {
+      "incident_id": "complex-case2-001",
+      "case_id": "complex-case2",
+      "start_time": 1718770200,
+      "end_time": 1718770800
+    },
+    {
+      "incident_id": "complex-case2-002",
+      "case_id": "complex-case2",
+      "start_time": 1718774400,
+      "end_time": 1718775000
+    },
+    {
+      "incident_id": "complex-case2-003",
+      "case_id": "complex-case2",
+      "start_time": 1718786400,
+      "end_time": 1718787000
+    },
+    {
+      "incident_id": "complex-case2-004",
+      "case_id": "complex-case2",
+      "start_time": 1718792520,
+      "end_time": 1718792580
+    },
+    {
+      "incident_id": "complex-case2-005",
+      "case_id": "complex-case2",
+      "start_time": 1718792520,
+      "end_time": 1718793120
+    },
+    {
+      "incident_id": "complex-case2-006",
+      "case_id": "complex-case2",
+      "start_time": 1718794800,
+      "end_time": 1718795400
+    },
+    {
+      "incident_id": "complex-case2-007",
+      "case_id": "complex-case2",
+      "start_time": 1718806200,
+      "end_time": 1718806800
+    },
+    {
+      "incident_id": "complex-case2-008",
+      "case_id": "complex-case2",
+      "start_time": 1718809800,
+      "end_time": 1718810400
+    }
+  ]
+}
